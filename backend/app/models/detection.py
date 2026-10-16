@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, String, Text, func
+from sqlalchemy import DateTime, Float, String, Text, func, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base
@@ -8,6 +8,13 @@ from backend.app.core.database import Base
 
 class DetectionEvent(Base):
     __tablename__ = "detection_events"
+
+    __table_args__ = (
+        CheckConstraint(
+            "risk_score >= 0 AND risk_score <= 1",
+            name="ck_detection_events_risk_score_0_1",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

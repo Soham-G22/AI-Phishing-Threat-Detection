@@ -33,3 +33,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Downloaded datasets
+/ml/datasets/raw/
+/ml/datasets/processed/
+
+# Generated evaluation output
+/ml/evaluation/outputs/

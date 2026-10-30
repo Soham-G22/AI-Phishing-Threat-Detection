@@ -1,7 +1,7 @@
-
 from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
+import math
 
 import joblib
 import pandas as pd
@@ -12,11 +12,16 @@ from ml.preprocessing.extract_url_features import (
     extract_urls,
 )
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-EMAIL_MODEL_PATH = (
+EMAIL_BASELINE_MODEL_PATH = (
     PROJECT_ROOT / "ml" / "models" / "email_tfidf_logreg.joblib"
+)
+EMAIL_CANDIDATE_MODEL_PATH = (
+    PROJECT_ROOT
+    / "ml"
+    / "models"
+    / "email_tfidf_logreg_source_holdout_candidate.joblib"
 )
 URL_MODEL_PATH = (
     PROJECT_ROOT / "ml" / "models" / "url_random_forest.joblib"
@@ -24,21 +29,66 @@ URL_MODEL_PATH = (
 
 
 def _load_models():
-    for path in (EMAIL_MODEL_PATH, URL_MODEL_PATH):
-        if not path.is_file():
-            raise FileNotFoundError(f"Required model not found: {path}")
+    if not URL_MODEL_PATH.is_file():
+        raise FileNotFoundError(f"Required model not found: {URL_MODEL_PATH}")
 
-    email_model = joblib.load(EMAIL_MODEL_PATH)
     url_bundle = joblib.load(URL_MODEL_PATH)
 
-    required_keys = {"model", "feature_columns", "positive_label"}
-    if not required_keys.issubset(url_bundle):
+    required_url_keys = {"model", "feature_columns", "positive_label"}
+    if not isinstance(url_bundle, dict) or not required_url_keys.issubset(url_bundle):
         raise ValueError("The saved URL model bundle is incomplete.")
 
-    return email_model, url_bundle
+    # Prefer the evaluated candidate when it exists locally.
+    if EMAIL_CANDIDATE_MODEL_PATH.is_file():
+        email_bundle = joblib.load(EMAIL_CANDIDATE_MODEL_PATH)
+
+        required_email_keys = {"model", "threshold", "model_version"}
+        if (
+            not isinstance(email_bundle, dict)
+            or not required_email_keys.issubset(email_bundle)
+        ):
+            raise ValueError("The saved email candidate bundle is incomplete.")
+
+        email_threshold = float(email_bundle["threshold"])
+
+        if not math.isfinite(email_threshold) or not 0.0 <= email_threshold <= 1.0:
+            raise ValueError("The email candidate threshold must be between 0 and 1.")
+
+        email_model = email_bundle["model"]
+        email_model_version = str(email_bundle["model_version"])
+
+        if not email_model_version:
+            raise ValueError("The email candidate model version is empty.")
+
+    else:
+        # Preserve compatibility with the original model.
+        if not EMAIL_BASELINE_MODEL_PATH.is_file():
+            raise FileNotFoundError(
+                "Neither the email candidate nor baseline model was found."
+            )
+
+        email_model = joblib.load(EMAIL_BASELINE_MODEL_PATH)
+        email_threshold = 0.50
+        email_model_version = "0.1.0"
+
+    if not hasattr(email_model, "predict_proba") or not hasattr(email_model, "classes_"):
+        raise ValueError("The email model must support predict_proba and classes_.")
+
+    return (
+        email_model,
+        email_threshold,
+        email_model_version,
+        url_bundle,
+    )
 
 
-EMAIL_MODEL, URL_BUNDLE = _load_models()
+(
+    EMAIL_MODEL,
+    EMAIL_THRESHOLD,
+    EMAIL_MODEL_VERSION,
+    URL_BUNDLE,
+) = _load_models()
+
 URL_MODEL = URL_BUNDLE["model"]
 URL_FEATURE_COLUMNS = URL_BUNDLE["feature_columns"]
 URL_POSITIVE_LABEL = URL_BUNDLE["positive_label"]
@@ -131,9 +181,9 @@ def predict_detection(
         # Match the whitespace normalization used during training.
         email_text = " ".join(email_text.split())
 
-        predicted_label = int(EMAIL_MODEL.predict([email_text])[0])
         probability = _phishing_probability(EMAIL_MODEL, [email_text])
-        model_version = "0.1.0"
+        predicted_label = int(probability >= EMAIL_THRESHOLD)
+        model_version = EMAIL_MODEL_VERSION
 
     elif input_type == "url":
         features = _build_url_feature_frame(content)

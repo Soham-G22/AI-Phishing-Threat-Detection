@@ -1,4 +1,7 @@
 
+import os
+os.environ["DATABASE_URL"] = "sqlite://"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -8,13 +11,7 @@ from sqlalchemy.pool import StaticPool
 from backend.app.core.database import Base
 from backend.app.core.dependencies import get_db
 from backend.app.main import app
-from backend.app.models.detection import DetectionEvent  # Register model metadata
-import os
-
-# Supply a test-only database URL before application imports.
-os.environ.setdefault("DATABASE_URL", "sqlite://")
-
-from fastapi.testclient import TestClient
+from backend.app.models.detection import DetectionEvent
 
 
 TEST_ENGINE = create_engine(

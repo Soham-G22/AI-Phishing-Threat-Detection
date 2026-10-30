@@ -40,3 +40,9 @@ Thumbs.db
 
 # Generated evaluation output
 /ml/evaluation/outputs/
+
+# Allow the safe environment template
+!.env.example
+
+# Allow example environment template
+!.env.example

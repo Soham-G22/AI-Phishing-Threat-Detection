@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+
+    <title>ThreatGuard | Security Dashboard</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L20 5.5V11.5C20 16.5 16.6 20 12 22C7.4 20 4 16.5 4 11.5V5.5L12 2.5Z"
+                              stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M8.5 12L10.8 14.3L15.8 9.3"
+                              stroke="currentColor" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="brand-name">THREAT<span>GUARD</span></div>
+                    <div class="brand-subtitle">AI SECURITY PLATFORM</div>
+                </div>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="navigation">
+                <a href="#overview" class="nav-link active">
+                    <span class="nav-icon">◈</span>
+                    Overview
+                </a>
+
+                <a href="#scanner" class="nav-link">
+                    <span class="nav-icon">⌕</span>
+                    Threat scanner
+                </a>
+
+                <a href="#history" class="nav-link">
+                    <span class="nav-icon">◷</span>
+                    Detection history
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="engine-card">
+                    <div class="engine-heading">
+                        <span class="status-dot"></span>
+                        Detection engine
+                    </div>
+                    <div class="engine-status" id="sidebarApiStatus">
+                        Checking connection...
+                    </div>
+                    <div class="engine-caption">
+                        Powered by machine learning
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    THREATGUARD <span>·</span> DEMO BUILD
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Top bar -->
+            <header class="topbar">
+                <div class="breadcrumb">
+                    SECURITY CENTER <span>/</span> OVERVIEW
+                </div>
+
+                <div class="topbar-right">
+                    <div class="api-indicator" id="apiStatus">
+                        <span class="status-dot"></span>
+                        <span id="apiStatusText">Connecting to API</span>
+                    </div>
+
+                    <div class="profile-avatar">TG</div>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- Page heading -->
+                <section class="page-heading" id="overview">
+                    <div>
+                        <div class="eyebrow">THREAT INTELLIGENCE DASHBOARD</div>
+                        <h1>Security <span>Overview</span></h1>
+                        <p>
+                            Monitor suspicious emails and URLs using
+                            machine-learning-based threat detection.
+                        </p>
+                    </div>
+
+                    <button class="refresh-button" id="refreshButton">
+                        ↻ <span>Refresh data</span>
+                    </button>
+                </section>
+
+                <!-- Statistics -->
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">TOTAL SCANS</span>
+                            <span class="stat-symbol">▤</span>
+                        </div>
+
+                        <div class="stat-value" id="totalScans">—</div>
+                        <div class="stat-description">Recorded detections</div>
+                    </article>
+
+                    <article class="stat-card threat-stat">
+                        <div class="stat-top">
+                            <span class="stat-label">PHISHING DETECTED</span>
+                            <span class="stat-symbol">⚠</span>
+                        </div>
+
+                        <div class="stat-value" id="phishingScans">—</div>
+                        <div class="stat-description">Classified as phishing</div>
+                    </article>
+
+                    <article class="stat-card safe-stat">
+                        <div class="stat-top">
+                            <span class="stat-label">BENIGN DETECTED</span>
+                            <span class="stat-symbol">✓</span>
+                        </div>
+
+                        <div class="stat-value" id="benignScans">—</div>
+                        <div class="stat-description">Classified as benign</div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">ENGINE STATUS</span>
+                            <span class="stat-symbol">⌘</span>
+                        </div>
+
+                        <div class="stat-value engine-value" id="engineStatus">
+                            Checking
+                        </div>
+                        <div class="stat-description">Backend availability</div>
+                    </article>
+                </section>
+
+                <!-- Scanner section -->
+                <section class="section-heading" id="scanner">
+                    <div>
+                        <div class="eyebrow">ANALYSIS MODULE</div>
+                        <h2>Threat Scanner</h2>
+                    </div>
+
+                    <div class="module-tag">
+                        <span class="status-dot"></span>
+                        ML INFERENCE
+                    </div>
+                </section>
+
+                <section class="scanner-layout">
+
+                    <!-- Scan form -->
+                    <article class="panel scanner-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Analyze a potential threat</h3>
+                                <p>Submit an email or URL for analysis.</p>
+                            </div>
+
+                            <div class="panel-icon">⌕</div>
+                        </div>
+
+                        <div class="mode-switch">
+                            <button
+                                type="button"
+                                class="mode-button active"
+                                id="emailMode"
+                                data-mode="email"
+                            >
+                                <span>✉</span> Email analysis
+                            </button>
+
+                            <button
+                                type="button"
+                                class="mode-button"
+                                id="urlMode"
+                                data-mode="url"
+                            >
+                                <span>↗</span> URL analysis
+                            </button>
+                        </div>
+
+                        <form id="scanForm">
+
+                            <!-- Email fields -->
+                            <div id="emailFields">
+                                <label for="emailSubject">EMAIL SUBJECT</label>
+
+                                <input
+                                    type="text"
+                                    id="emailSubject"
+                                    maxlength="1000"
+                                    placeholder="Enter email subject (optional)"
+                                >
+
+                                <label for="emailContent">EMAIL BODY</label>
+
+                                <textarea
+                                    id="emailContent"
+                                    rows="8"
+                                    maxlength="100000"
+                                    placeholder="Paste the email content you want to analyze..."
+                                ></textarea>
+                            </div>
+
+                            <!-- URL fields -->
+                            <div id="urlFields" hidden>
+                                <label for="urlContent">URL TO ANALYZE</label>
+
+                                <textarea
+                                    id="urlContent"
+                                    rows="5"
+                                    maxlength="100000"
+                                    placeholder="https://example.com/login"
+                                ></textarea>
+
+                                <div class="field-hint">
+                                    Enter a URL or a domain name.
+                                </div>
+                            </div>
+
+                            <div class="form-footer">
+                                <div class="privacy-note">
+                                    <span>◇</span>
+                                    Submitted content is sent to your backend.
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="analyze-button"
+                                    id="analyzeButton"
+                                >
+                                    <span>⌕</span>
+                                    Analyze threat
+                                    <span>→</span>
+                                </button>
+                            </div>
+
+                            <div
+                                class="form-error"
+                                id="formError"
+                                role="alert"
+                                hidden
+                            ></div>
+                        </form>
+                    </article>
+
+                    <!-- Result panel -->
+                    <article class="panel result-panel" id="resultPanel">
+                        <div class="result-empty" id="emptyResult">
+                            <div class="empty-icon">⌁</div>
+                            <h3>Awaiting analysis</h3>
+                            <p>
+                                Submit an email or URL to view its
+                                machine-learning classification.
+                            </p>
+
+                            <div class="empty-decoration">
+                                THREAT ANALYSIS <span>·</span> READY
+                            </div>
+                        </div>
+
+                        <div class="result-content" id="resultContent" hidden>
+                            <div class="result-header">
+                                <div>
+                                    <div class="eyebrow">ANALYSIS RESULT</div>
+                                    <h3 id="resultTitle">Classification</h3>
+                                </div>
+
+                                <span class="result-badge" id="resultBadge">
+                                    —
+                                </span>
+                            </div>
+
+                            <div class="result-score">
+                                <div class="score-label">
+                                    PHISHING PROBABILITY
+                                    <span>MODEL ESTIMATE</span>
+                                </div>
+
+                                <div class="score-number" id="resultScore">—</div>
+
+                                <div class="score-track">
+                                    <div
+                                        class="score-fill"
+                                        id="scoreFill"
+                                        style="width: 0%"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="result-details">
+                                <div>
+                                    <span>Detection ID</span>
+                                    <strong id="resultId">—</strong>
+                                </div>
+
+                                <div>
+                                    <span>Model version</span>
+                                    <strong id="resultVersion">—</strong>
+                                </div>
+
+                                <div>
+                                    <span>Input type</span>
+                                    <strong id="resultType">—</strong>
+                                </div>
+
+                                <div>
+                                    <span>Time</span>
+                                    <strong id="resultTime">—</strong>
+                                </div>
+                            </div>
+
+                            <div class="result-disclaimer">
+                                Model probabilities are estimates and
+                                are not calibrated guarantees of real-world risk.
+                            </div>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- History section -->
+                <section class="history-section" id="history">
+                    <div class="history-heading">
+                        <div>
+                            <div class="eyebrow">DATABASE ACTIVITY</div>
+                            <h2>Recent Detections</h2>
+                            <p>Latest records retrieved from PostgreSQL.</p>
+                        </div>
+
+                        <span class="live-label">
+                            <span class="status-dot"></span>
+                            LIVE HISTORY
+                        </span>
+                    </div>
+
+                    <article class="panel history-panel">
+                        <div class="history-table-header">
+                            <span>DETECTION</span>
+                            <span>TYPE</span>
+                            <span>CLASSIFICATION</span>
+                            <span>MODEL SCORE</span>
+                            <span>DATE</span>
+                        </div>
+
+                        <div id="historyList">
+                            <div class="history-empty">
+                                Loading detection history...
+                            </div>
+                        </div>
+
+                        <div class="history-footer">
+                            <span id="historyCount">Loading records...</span>
+                            <span>Source: PostgreSQL</span>
+                        </div>
+                    </article>
+                </section>
+
+                <footer class="page-footer">
+                    <span>THREATGUARD SECURITY PLATFORM</span>
+                    <span>EXPERIMENTAL ML DETECTION SYSTEM</span>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>
